@@ -8,6 +8,8 @@ Series title natively on Windows from files you supply yourself. EZvictory aims 
 **steady 25–30 fps without stutters when driving into the city**, on AMD RDNA 4
 (Radeon RX 9070 XT), with every change measured before it is kept.
 
+> 🇫🇷 **Guide d'installation pas à pas en français : [docs/INSTALL-fr.md](docs/INSTALL-fr.md)**
+
 > **This repository contains no game files, code or assets.** You need your own copy
 > of the game. The project is not affiliated with or endorsed by the game's developer
 > or publisher.
