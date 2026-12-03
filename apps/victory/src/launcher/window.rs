@@ -27,7 +27,7 @@ use windows_sys::Win32::UI::HiDpi::{
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     EnableWindow, ReleaseCapture, SetFocus, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_ESCAPE, VK_RETURN,
 };
-use windows_sys::Win32::UI::Shell::SHCreateMemStream;
+use windows_sys::Win32::UI::Shell::{SHCreateMemStream, ShellExecuteW};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use super::choices::{
@@ -1458,7 +1458,18 @@ fn pressed(window: HWND, n: usize, x: i32, back: bool) {
                         PostMessageW(window, WM_CLOSE, 0, 0);
                     }
                     What::Discord => {
-                        let _ = std::process::Command::new("explorer.exe").arg(DISCORD_INVITE).spawn();
+                        // The default browser (or the Discord app) opens the invite.
+                        let opened = ShellExecuteW(
+                            window,
+                            wide("open").as_ptr(),
+                            wide(DISCORD_INVITE).as_ptr(),
+                            std::ptr::null(),
+                            std::ptr::null(),
+                            SW_SHOWNORMAL,
+                        );
+                        if opened as usize <= 32 {
+                            say(window, &format!("Could not open the browser. The EZvictory Discord: {DISCORD_INVITE}"));
+                        }
                     }
                     _ => {}
                 }
