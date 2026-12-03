@@ -54,6 +54,10 @@ const BACKGROUND_BYTES: &[u8] = include_bytes!("../../assets/background.jpg");
 const LOGO_BYTES: &[u8] = include_bytes!("../../assets/logo.png");
 /// The version the launcher shows (EZvictory's patch count).
 const VERSION: &str = "v0.29";
+/// EZvictory's Discord server (a permanent invite).
+const DISCORD_INVITE: &str = "https://discord.gg/ZcqfA6vJfE";
+/// Discord's own colour, for its button.
+const DISCORD_BLURPLE: u32 = 0x5865f2;
 /// The emblem's neon colours.
 const EZ_CYAN: u32 = 0x22e6ff;
 const EZ_PINK: u32 = 0xff3cac;
@@ -122,6 +126,7 @@ enum What {
     TabGraphics,
     TabPerformance,
     TabTools,
+    Discord,
     Minimize,
     Close,
     // Home screen
@@ -192,12 +197,13 @@ const fn button(what: What, scope: Scope, label: &'static str, at: [i32; 4], hel
     Widget { what, scope, kind: Kind::Button, label, help, at }
 }
 
-const WIDGETS: [Widget; 33] = [
+const WIDGETS: [Widget; 34] = [
     // --- Global top bar ---
     Widget { what: What::TabHome, scope: Scope::Global, kind: Kind::Tab, label: "HOME", help: "Launcher home screen.", at: [331, 12, 96, 28] },
     Widget { what: What::TabGraphics, scope: Scope::Global, kind: Kind::Tab, label: "GRAPHICS", help: "Upscaling, frame generation, frame cap, and display options.", at: [429, 12, 116, 28] },
     Widget { what: What::TabPerformance, scope: Scope::Global, kind: Kind::Tab, label: "PERFORMANCE", help: "Renderer optimizations, presets, and launch overrides.", at: [547, 12, 136, 28] },
     Widget { what: What::TabTools, scope: Scope::Global, kind: Kind::Tab, label: "GAME & TOOLS", help: "Game executable location, shader translation, and pipeline warming.", at: [685, 12, 136, 28] },
+    Widget { what: What::Discord, scope: Scope::Global, kind: Kind::WinBtn, label: "DISCORD", help: "Opens the EZvictory Discord server in your browser: help, bugs, news.", at: [946, 12, 108, 28] },
     Widget { what: What::Minimize, scope: Scope::Global, kind: Kind::WinBtn, label: "\u{2014}", help: "Minimize launcher.", at: [1068, 12, 34, 28] },
     Widget { what: What::Close, scope: Scope::Global, kind: Kind::WinBtn, label: "\u{2715}", help: "Save settings and close launcher.", at: [1106, 12, 34, 28] },
     // --- Home tab ---
@@ -721,6 +727,10 @@ fn draw_top_bar(c: &Canvas, s: &State) {
                     c.fill_rect_argb(w.at, if hot { 0x34ffffff } else { 0x16ffffff });
                     c.text(w.label, w.at, 12, 600, if hot { 0xffffff } else { SUBTEXT }, LINE | DT_CENTER);
                 }
+            }
+            Kind::WinBtn if w.what == What::Discord => {
+                c.round_argb(w.at, 3, if hot { 0xff00_0000 | DISCORD_BLURPLE } else { 0xc800_0000 | DISCORD_BLURPLE });
+                c.text(w.label, w.at, 12, 700, 0xffffff, LINE | DT_CENTER);
             }
             Kind::WinBtn => {
                 let bg = if !hot {
@@ -1446,6 +1456,9 @@ fn pressed(window: HWND, n: usize, x: i32, back: bool) {
                     }
                     What::Close => {
                         PostMessageW(window, WM_CLOSE, 0, 0);
+                    }
+                    What::Discord => {
+                        let _ = std::process::Command::new("explorer.exe").arg(DISCORD_INVITE).spawn();
                     }
                     _ => {}
                 }
